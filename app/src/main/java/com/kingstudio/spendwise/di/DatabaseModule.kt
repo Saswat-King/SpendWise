@@ -50,7 +50,7 @@ object DatabaseModule {
 private object DefaultData {
     val categories = listOf(
         Triple("Shopping",            "ic_shopping_bag",   "#5C6BC0"),
-        Triple("Food & Dining",       "ic_food",           "#FF7043"),
+        Triple("Restaurant",          "ic_restaurant",     "#FF7043"),
         Triple("Transport",           "ic_transport",      "#26A69A"),
         Triple("Bills",               "ic_bills",          "#EF5350"),
         Triple("Enjoyment",           "ic_entertainment",  "#AB47BC"),

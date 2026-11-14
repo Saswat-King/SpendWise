@@ -6,7 +6,7 @@ import androidx.core.graphics.toColorInt
 object CategoryIconResolver {
     fun getIconResource(iconKey: String): Int = when (iconKey) {
         "ic_shopping_bag" -> R.drawable.ic_shopping_bag
-        "ic_food" -> R.drawable.ic_food
+        "ic_restaurant" -> R.drawable.ic_food
         "ic_transport" -> R.drawable.ic_transport
         "ic_bills" -> R.drawable.ic_bills
         "ic_entertainment" -> R.drawable.ic_entertainment

@@ -117,7 +117,7 @@
     <string name="display_name_hint">Enter your name</string>
 
     <!-- Dashboard -->
-    <string name="dashboard_greeting_preview">Good morning, Ashik! 👋</string>
+    <string name="dashboard_greeting_preview">Good morning 👋</string>
     <string name="dashboard_overview_subtitle">Here\'s your financial overview</string>
 
     <string name="available_balance_label">Available balance</string>
