@@ -1,0 +1,56 @@
+package com.kingstudio.spendwise.ui.insights
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.kingstudio.spendwise.data.local.datastore.InsightsCachePreference
+import com.kingstudio.spendwise.data.repository.CurrencyRepository
+import com.kingstudio.spendwise.data.repository.InsightsRepository
+import com.kingstudio.spendwise.data.util.InsightSelector
+import com.kingstudio.spendwise.data.util.InsightTemplates
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
+
+class InsightsViewModel @Inject constructor(
+    insightsRepository: InsightsRepository,
+    currencyRepository: CurrencyRepository,
+    private val cache: InsightsCachePreference,
+    @param:ApplicationContext private val context: Context
+) : ViewModel() {
+
+    private var shownTypesSaved = false
+
+    val uiState: StateFlow<InsightsUiState> = flow {
+        val recent = cache.recentTypes.first()
+        emitAll(
+            combine(
+                insightsRepository.observeSnapshot(),
+                currencyRepository.selectedCurrencyCode
+            ) { snapshot, code ->
+                InsightsUiState(
+                    isLoading = false,
+                    score = snapshot.score,
+                    items = InsightSelector.select(snapshot.facts, recent)
+                        .map { InsightsItem(it.type, InsightTemplates.text(it, code, context)) }
+                )
+            }
+        )
+    }
+        .onEach { rememberShownTypes(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState())
+
+
+    private suspend fun rememberShownTypes(state: InsightsUiState) {
+        if(shownTypesSaved || state.items.isEmpty()) return
+        shownTypesSaved = true
+        cache.saveRecentTypes(state.items.map { it.type })
+    }
+}
