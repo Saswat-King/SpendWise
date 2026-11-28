@@ -72,7 +72,6 @@
         android:layout_marginEnd="8dp"
         android:indeterminate="false"
         android:max="100"
-        android:progress="78"
         app:indicatorColor="@color/sw_indicator_green_bg"
         app:indicatorTrackGapSize="0dp"
         app:layout_constraintEnd_toStartOf="@id/tv_budget_category_amount"

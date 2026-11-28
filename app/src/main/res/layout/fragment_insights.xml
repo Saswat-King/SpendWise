@@ -147,29 +147,31 @@
                         android:id="@+id/tv_health_score_status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/sw_space_10"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/bg_health_status_chip"
                         android:fontFamily="sans-serif-medium"
                         android:paddingStart="@dimen/sw_space_10"
                         android:paddingTop="@dimen/sw_space_4"
                         android:paddingEnd="@dimen/sw_space_10"
                         android:paddingBottom="@dimen/sw_space_4"
-                        android:text="@string/financial_health_status_good"
                         android:textColor="@color/sw_primary"
                         android:textSize="@dimen/sw_text_size_12"
-                        app:layout_constraintBaseline_toBaselineOf="@id/tv_health_score_value"
-                        app:layout_constraintStart_toEndOf="@id/tv_health_score_value" />
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@+id/tv_health_score_value"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_financial_health_title"
+                        tools:text="@string/financial_health_status_good" />
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/tv_health_score_message"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/sw_space_10"
+                        android:layout_marginTop="8dp"
                         android:text="@string/financial_health_message"
                         android:textColor="@color/sw_text_secondary"
                         android:textSize="@dimen/sw_text_size_14"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="@id/tv_financial_health_title"
-                        app:layout_constraintTop_toBottomOf="@id/tv_health_score_value" />
+                        app:layout_constraintStart_toStartOf="@+id/tv_health_score_value"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_health_score_value" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -36,6 +36,7 @@
     <color name="sw_outline_primary_medium">#497D69</color>
     <color name="sw_outline_primary_soft">#38604F</color>
     <color name="sw_outline_primary_dashed">#527969</color>
+    <color name="divider">#454545</color>
 
     <!-- Content placed on green cards -->
     <color name="sw_on_primary_85">#D9FFFFFF</color>

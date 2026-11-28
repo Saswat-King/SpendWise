@@ -36,6 +36,7 @@
     <color name="sw_outline_primary_medium">#A8D5C3</color>
     <color name="sw_outline_primary_soft">#B7D8CD</color>
     <color name="sw_outline_primary_dashed">#AFC8C0</color>
+    <color name="divider">#E0E3E6</color>
 
     <!-- Content placed on green cards -->
     <color name="sw_on_primary_85">#D9FFFFFF</color>
@@ -45,7 +46,7 @@
     <color name="sw_primary_ripple">#1F0F7A5A</color>
 
     <!-- Progress and status -->
-    <color name="sw_progress_track">#E9ECEF</color>
+    <color name="sw_progress_track">#E0E3E6</color>
     <color name="sw_indicator_green_bg">#2E7D32</color>
     <color name="sw_indicator_amber_bg">#FDD247</color>
     <color name="sw_indicator_light_red_bg">#C62828</color>
@@ -56,6 +57,8 @@
     <color name="sw_status_text_safe">#2E7D32</color>
     <color name="sw_status_text_caution">#FDD247</color>
     <color name="sw_status_text_over">#C62828</color>
+
+    <color name="sw_health_average">#B26A00</color>
 
     <!-- Income summary accents -->
     <color name="sw_income_dot_base">#6CFF9F</color>

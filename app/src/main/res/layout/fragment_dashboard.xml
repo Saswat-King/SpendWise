@@ -378,7 +378,6 @@
                             android:layout_width="@dimen/sw_dashboard_budget_indicator_size"
                             android:layout_height="@dimen/sw_dashboard_budget_indicator_size"
                             android:indeterminate="false"
-                            android:progress="65"
                             app:indicatorColor="@color/sw_primary_progress"
                             app:indicatorDirectionCircular="clockwise"
                             app:indicatorInset="0dp"

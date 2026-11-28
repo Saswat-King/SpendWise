@@ -2,14 +2,10 @@ package com.kingstudio.spendwise.ui.dashboard
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.core.graphics.toColorInt
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.kingstudio.spendwise.R
-import com.kingstudio.spendwise.data.model.BudgetZone
 import com.kingstudio.spendwise.data.model.CategoryBudgetProgress
-import com.kingstudio.spendwise.data.util.CurrencyFormatter
 import com.kingstudio.spendwise.databinding.ItemDashboardBudgetCategoriesBinding
 import com.kingstudio.spendwise.ui.common.CategoryIconResolver
 import com.kingstudio.spendwise.ui.common.indicatorColor
@@ -27,8 +23,7 @@ class DashboardBudgetCategoriesAdapter : ListAdapter<CategoryBudgetProgress, Das
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
 
-        val binding = ItemDashboardBudgetCategoriesBinding.inflate(
-            LayoutInflater.from(parent.context),
+        val binding = ItemDashboardBudgetCategoriesBinding.inflate(LayoutInflater.from(parent.context),
             parent, false)
 
         return ViewHolder(binding)
@@ -44,7 +39,11 @@ class DashboardBudgetCategoriesAdapter : ListAdapter<CategoryBudgetProgress, Das
         fun bind(item: CategoryBudgetProgress, currencyCode: String) {
             binding.tvBudgetCategoryName.text = item.category.name
 
-            binding.budgetCategoryProgress.progress = item.percentUsed.coerceIn(0,100)
+            val linearPercent = item.percentUsed.coerceIn(0,100)
+
+            binding.budgetCategoryProgress.post {
+                binding.budgetCategoryProgress.setProgressCompat(item.percentUsed, true)
+            }
 
             binding.budgetCategoryProgress.setIndicatorColor(item.zone.indicatorColor())
 

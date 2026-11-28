@@ -165,7 +165,7 @@ class BudgetFragment : Fragment() {
             ((overview.totalSpent / overview.totalBudget) * 100).toInt().coerceIn(0,100)
         } else 0
 
-        binding.budgetSummaryProgress.progress = utilizationPercent
+        binding.budgetSummaryProgress.setProgressCompat(utilizationPercent, true)
         binding.tvBudgetProgressInfo.text = getString(R.string.budget_progress_info, utilizationPercent)
 
 

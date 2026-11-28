@@ -8,6 +8,7 @@ import com.kingstudio.spendwise.data.repository.CurrencyRepository
 import com.kingstudio.spendwise.data.repository.InsightsRepository
 import com.kingstudio.spendwise.data.util.InsightSelector
 import com.kingstudio.spendwise.data.util.InsightTemplates
+import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+@HiltViewModel
 class InsightsViewModel @Inject constructor(
     insightsRepository: InsightsRepository,
     currencyRepository: CurrencyRepository,

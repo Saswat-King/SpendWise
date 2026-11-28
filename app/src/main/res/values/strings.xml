@@ -246,12 +246,31 @@
 
     <string name="financial_health_score_title">Financial Health Score</string>
     <string name="financial_health_status_good">Good</string>
+
+    <string name="financial_health_score_description">%1$d out of 100</string>
+
     <string name="financial_health_message">You\'re making great financial choices this month.</string>
 
     <string name="key_insights_title">Key Insights</string>
     <string name="budget_warnings_title">Budget Warnings</string>
     <string name="view_all_budgets">View All Budgets</string>
 
+
+    <!-- Financial Health-->
+    <string name="insight_title_projection">Month-end forecast</string>
+    <string name="insight_title_category_shift">Category change</string>
+    <string name="insight_title_weekend_pattern">Spending pattern</string>
+    <string name="insight_title_unusual_expense">Unusual expense</string>
+    <string name="insight_title_no_spend_days">No-spend days</string>
+    <string name="insight_title_small_spends">Small spends</string>
+    <string name="insight_title_saving_tip">Saving tip</string>
+    <string name="financial_health_score_empty">--</string>
+    <string name="financial_health_status_average">Average</string>
+    <string name="financial_health_status_needs_improvement">Needs improvement</string>
+    <string name="financial_health_message_good">You\'re managing your money well this month.</string>
+    <string name="financial_health_message_average">You\'re doing okay, with room to improve.</string>
+    <string name="financial_health_message_needs_improvement">Your spending needs attention this month.</string>
+    <string name="financial_health_not_enough_data">Add a few more expenses and check back after the first week of the month.</string>
 
 
     <!-- Insight Templates-->
@@ -262,8 +281,8 @@
     <string name="insight_unusual_expense">One %1$s expense of %2$s makes up %3$d%% of this month\'s spending.</string>
     <string name="insight_no_spend_days">You\'ve had %1$d no-spend days this month. Nice work.</string>
     <string name="insight_small_spends">Small purchases add up to %1$s, %2$d%% of this month\'s spending.</string>
-    <!-- AI Saving Tips -->
 
+    <!-- AI Saving Tips -->
     <string name="insight_saving_tip_savings">Setting money aside as soon as income arrives is the easiest way to raise your savings.</string>
     <string name="insight_saving_tip_budget">Look at the categories closest to their limits and ease off spending there first.</string>
     <string name="insight_saving_tip_default">Compare this month\'s bigger purchases with last month\'s to see what changed.</string>

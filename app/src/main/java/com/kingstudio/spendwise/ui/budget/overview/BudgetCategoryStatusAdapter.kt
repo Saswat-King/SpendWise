@@ -1,6 +1,7 @@
 package com.kingstudio.spendwise.ui.budget.overview
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
@@ -32,10 +33,20 @@ class BudgetCategoryStatusAdapter :
         return ViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) =
-        holder.bind(getItem(position), currencyCode)
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val budget = getItem(position)
+        holder.bind(budget, currencyCode)
 
-    class ViewHolder(private val binding: ItemBudgetCategoryStatusBinding) : RecyclerView.ViewHolder(binding.root) {
+        holder.binding.viewBudgetStatusDivider.visibility =
+            if(position == itemCount -1) {
+                View.GONE
+            } else {
+                View.VISIBLE
+            }
+    }
+
+
+    class ViewHolder(val binding: ItemBudgetCategoryStatusBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: BudgetCategoryRow, currencyCode: String) {
             val context = binding.root.context
@@ -49,7 +60,7 @@ class BudgetCategoryStatusAdapter :
             )
 
             binding.tvBudgetStatusPercent.text = context.getString(R.string.budget_status_percent, item.displayPercent)
-            binding.budgetStatusProgress.progress = item.displayPercent
+
 
             val (colorRes, labelRes) = when {
                 item.isOver -> Pair(R.color.sw_indicator_dark_red_bg, R.string.budget_status_over)
@@ -72,8 +83,11 @@ class BudgetCategoryStatusAdapter :
                     CurrencyFormatter.formatCompact(item.remainingAmount, currencyCode))
             }
 
+            val linearBudgetStatusProgress = item.percentUsed.coerceIn(0,100)
 
-            binding.budgetStatusProgress.progress = item.percentUsed.coerceIn(0,100)
+            binding.budgetStatusProgress.post {
+                binding.budgetStatusProgress.setProgressCompat(linearBudgetStatusProgress, true)
+            }
 
             binding.ivBudgetStatusCategoryIcon.setImageResource(
                 CategoryIconResolver.getIconResource(item.iconKey)

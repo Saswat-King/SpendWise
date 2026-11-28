@@ -1,5 +1,6 @@
 package com.kingstudio.spendwise.ui.insights
 
+
 import com.kingstudio.spendwise.data.model.HealthScore
 import com.kingstudio.spendwise.data.model.InsightType
 
