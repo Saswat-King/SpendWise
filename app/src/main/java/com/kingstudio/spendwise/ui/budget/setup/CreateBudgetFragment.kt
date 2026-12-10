@@ -141,6 +141,7 @@ class CreateBudgetFragment : Fragment() {
                     navController.popBackStack()
                 }
                 else {
+                    navController.graph.setStartDestination(R.id.nav_dashboard)
                     navController.navigate(R.id.action_budget_setup_or_update_to_dashboard)
                 }
             }

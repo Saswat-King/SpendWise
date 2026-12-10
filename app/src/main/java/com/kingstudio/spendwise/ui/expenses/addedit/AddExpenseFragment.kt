@@ -121,7 +121,7 @@ class AddExpenseFragment : Fragment() {
 
             if(insets.isVisible(WindowInsetsCompat.Type.ime()) && binding.etExpenseNote.hasFocus()) {
                 binding.addExpenseScrollView.post {
-                    binding.addExpenseScrollView.fullScroll(View.FOCUS_DOWN)
+                    binding.addExpenseScrollView.smoothScrollTo(0, binding.addExpenseContent.bottom)
                 }
             }
             insets
@@ -193,6 +193,8 @@ class AddExpenseFragment : Fragment() {
 
         binding.tvSelectedDate.text = RelativeDateFormatter.formatFullDate(state.date)
         renderCategory(categories, state.categoryId, hasError = state.categoryError != null)
+        binding.tvCategoryError.text = state.categoryError
+        binding.tvCategoryError.isVisible = state.categoryError != null
     }
 
     private fun renderCategory(categories: List<CategoryEntity>, categoryId: Long?, hasError: Boolean) {

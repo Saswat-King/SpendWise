@@ -315,6 +315,21 @@
 
             </com.google.android.material.card.MaterialCardView>
 
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_category_error"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/sw_space_16"
+                android:layout_marginTop="@dimen/sw_space_4"
+                android:textColor="?attr/colorError"
+                android:textSize="@dimen/sw_text_size_12"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/category_selector_card"
+                tools:text="Select a category"
+                tools:visibility="visible" />
+
             <!-- Date -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/date_selector_card"
@@ -331,7 +346,7 @@
                 app:cardUseCompatPadding="false"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/category_selector_card"
+                app:layout_constraintTop_toBottomOf="@id/tv_category_error"
                 app:rippleColor="@color/sw_primary_ripple"
                 app:strokeWidth="@dimen/sw_stroke_width_0">
 

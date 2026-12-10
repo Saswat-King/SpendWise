@@ -1,5 +1,6 @@
 package com.kingstudio.spendwise.ui.insights
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
@@ -8,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.view.isVisible
@@ -113,13 +115,12 @@ class InsightsFragment : Fragment() {
         }
 
 
-
-
         binding.tvHealthScoreValue.contentDescription = getString(R.string.financial_health_score_description,
             score.score)
 
         binding.tvHealthScoreValue.setTextColor(color)
         binding.tvHealthScoreStatus.setText(statusRes)
+        binding.tvHealthScoreStatus.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 31))
         binding.tvHealthScoreStatus.setTextColor(color)
         binding.tvHealthScoreStatus.isVisible = true
         binding.tvHealthScoreMessage.setText(messageRes)
