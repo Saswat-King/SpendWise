@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.room)
 }
 
+if (file("google-services.json").exists()) {
+    pluginManager.apply("com.google.gms.google-services")
+}
+
 android {
     namespace = "com.kingstudio.spendwise"
     compileSdk {
@@ -94,6 +98,18 @@ dependencies {
 
     //Image loading
     implementation(libs.coil)
+
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+
+    // Firebase AI
+    implementation(libs.firebase.ai)
+
+    // Firebase App Check - Debug
+    debugImplementation(libs.firebase.appcheck.debug)
+
+    // Firebase App Check - Play Integrity
+    releaseImplementation(libs.firebase.appcheck.playintegrity)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)

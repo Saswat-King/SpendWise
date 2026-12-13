@@ -23,6 +23,27 @@ app/src/main/java/com/kingstudio/spendwise/SignUpFragment.kt
 app/src/main/res/layout/fragment_profile_setup.xml
 app/src/main/java/com/kingstudio/spendwise/ProfileSetupFragment.kt
 app/src/main/res/drawable/test.xml
-app/src/main/res/layout/item_ai_insight.xml
-# pop back stack false not want
-# message to show that duplicate budget categories not allowed
+
+
+
+
+# SECURITY & SENSITIVE CONFIGURATION
+
+# Firebase configuration
+**/google-services.json
+
+# Android signing files
+*.jks
+*.keystore
+keystore.properties
+
+# Environment and private keys
+.env
+*.pem
+
+# Generated application files
+*.apk
+*.aab
+
+# Kotlin local data
+.kotlin/
