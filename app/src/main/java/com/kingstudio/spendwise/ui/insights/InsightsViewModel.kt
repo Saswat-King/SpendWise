@@ -4,12 +4,14 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kingstudio.spendwise.data.local.datastore.InsightsCachePreference
+import com.kingstudio.spendwise.data.repository.AiInsightsRepository
 import com.kingstudio.spendwise.data.repository.CurrencyRepository
 import com.kingstudio.spendwise.data.repository.InsightsRepository
 import com.kingstudio.spendwise.data.util.InsightSelector
 import com.kingstudio.spendwise.data.util.InsightTemplates
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -25,6 +27,7 @@ class InsightsViewModel @Inject constructor(
     insightsRepository: InsightsRepository,
     currencyRepository: CurrencyRepository,
     private val cache: InsightsCachePreference,
+    private val aiInsights: AiInsightsRepository,
     @param:ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -54,5 +57,13 @@ class InsightsViewModel @Inject constructor(
         if(shownTypesSaved || state.items.isEmpty()) return
         shownTypesSaved = true
         cache.saveRecentTypes(state.items.map { it.type })
+    }
+
+
+    private fun withAiWording(state: InsightsUiState): Flow<InsightsUiState> = flow {
+        emit(state)
+        if(state.items.isEmpty()) return@flow
+        val texts = aiInsights.polish(state.items.map { it.text })
+        emit(state.copy(items = state.items.zip(texts) { item, text -> item.copy(text = text ) }))
     }
 }
