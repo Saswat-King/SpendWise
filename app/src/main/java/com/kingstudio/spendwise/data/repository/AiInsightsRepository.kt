@@ -1,5 +1,6 @@
 package com.kingstudio.spendwise.data.repository
 
+
 import com.kingstudio.spendwise.data.ai.GeminiInsightsClient
 import com.kingstudio.spendwise.data.local.datastore.InsightsCachePreference
 import com.kingstudio.spendwise.data.util.AiTextValidator
@@ -8,6 +9,10 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
+
+data class AiWording(val texts: List<String>, val failed: Boolean)
+
+
 @Singleton
 class AiInsightsRepository @Inject constructor(
     private val client: GeminiInsightsClient,
@@ -15,38 +20,53 @@ class AiInsightsRepository @Inject constructor(
 ) {
 
     private val lock = Mutex()
-    private var retryAfterMs = 0L
+    @Volatile private var retryAfterMs = 0L
 
 
-    suspend fun polish(texts: List<String>): List<String> {
-        if(texts.isEmpty() || !client.isAvailable) return texts
+    suspend fun polish(texts: List<String>, onLoading: suspend () -> Unit): AiWording {
+        if(texts.isEmpty() || !client.isAvailable) return AiWording(texts, failed = false)
+
+        val cached = cache.aiTexts()
+        if(texts.all { cache.keyFor(it) in cached }) {
+            return wording(texts, cached, failed = false)
+        }
+
+        if(!isBackingOff()) onLoading()
 
         return lock.withLock {
-            var saved = cache.aiTexts()
+            val saved = cache.aiTexts()
             val missing = texts.distinct().filter { cache.keyFor(it) !in saved }
+            if(missing.isEmpty()) return@withLock wording(texts, saved, failed = false)
+            if(isBackingOff()) return@withLock wording(texts, saved, failed = true)
 
-            if(missing.isNotEmpty() && System.currentTimeMillis() >= retryAfterMs) {
-                val rewritten = client.rewrite(missing)
-                if(rewritten == null) {
-                    retryAfterMs = System.currentTimeMillis() + RETRY_DELAY_MS
-                }
-                else {
-                    val results = missing.mapIndexed { index, source ->
-                        val ai = rewritten.getOrNull(index)
-                        cache.keyFor(source) to
-                                (ai?.takeIf { AiTextValidator.isValid(source, it) } ?: source)
-                    }
-                    saved = saved + results
-                    cache.saveAiTexts(saved)
-                }
+            val rewritten = client.rewrite(missing)
+            if(rewritten == null) {
+                retryAfterMs = System.currentTimeMillis() + RETRY_DELAY_MS
+                return@withLock wording(texts, saved, failed = true)
             }
-            texts.map { saved[cache.keyFor(it)] ?: it }
+
+            val updated = saved + missing.mapIndexed { index, source ->
+                val ai = rewritten.getOrNull(index)
+                cache.keyFor(source) to (ai?.takeIf { AiTextValidator.isValid(source, it)} ?: source)
+            }
+
+            cache.saveAiTexts(updated)
+            wording(texts, updated, failed = false)
         }
     }
 
 
+    fun allowRetry() { retryAfterMs = 0L }
+
+    private fun isBackingOff() = System.currentTimeMillis() < retryAfterMs
+
+
+    private fun wording(texts: List<String>, saved: Map<String, String>, failed: Boolean) =
+        AiWording(texts.map { saved[cache.keyFor(it)] ?: it }, failed)
+
+
     private companion object {
-        const val RETRY_DELAY_MS = 5 * 60 * 1000L
+        const val RETRY_DELAY_MS = 60 * 1000L
     }
 
 }

@@ -96,8 +96,11 @@ dependencies {
     // Charts
     implementation(libs.mpandroidchart)
 
-    //Image loading
+    // Image loading
     implementation(libs.coil)
+
+    // Lottie animation
+    implementation(libs.lottie)
 
     // Firebase
     implementation(platform(libs.firebase.bom))
