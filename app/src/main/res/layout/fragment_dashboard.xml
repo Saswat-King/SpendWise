@@ -591,7 +591,7 @@
                         android:text="@string/dashboard_ai_insight_title"
                         android:textColor="@color/sw_text_primary"
                         android:textSize="@dimen/sw_text_size_17"
-                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/btn_retry_ai"
                         app:layout_constraintStart_toEndOf="@id/ai_icon_container"
                         app:layout_constraintTop_toTopOf="@id/ai_icon_container" />
 
@@ -613,12 +613,34 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/sw_space_32"
                         android:lineSpacingExtra="@dimen/sw_space_2"
-                        android:text="@string/dashboard_ai_insight_message"
                         android:textColor="@color/sw_text_tertiary"
                         android:textSize="@dimen/sw_text_size_14"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/tv_ai_insight_subtitle" />
+
+                    <com.airbnb.lottie.LottieAnimationView
+                        android:id="@+id/ai_card_loading"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="@dimen/sw_space_32"
+                        android:importantForAccessibility="no"
+                        android:visibility="gone"
+                        app:layout_constraintDimensionRatio="612:217"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintHorizontal_bias="0"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/tv_ai_insight_subtitle"
+                        app:layout_constraintWidth_max="320dp"
+                        app:lottie_loop="true"
+                        app:lottie_rawRes="@raw/dashboard_ai_card_loading" />
+
+                    <androidx.constraintlayout.widget.Barrier
+                        android:id="@+id/ai_card_body_bottom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:barrierDirection="bottom"
+                        app:constraint_referenced_ids="tv_ai_insight_message,ai_card_loading" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_view_ai_insight"
@@ -645,6 +667,19 @@
                         app:iconTint="@color/sw_on_primary"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/tv_ai_insight_message" />
+
+                    <ImageButton
+                        android:id="@+id/btn_retry_ai"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Retry"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@+id/tv_ai_insight_title"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:srcCompat="@drawable/ic_refresh"
+                        app:tint="@color/sw_text_secondary" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

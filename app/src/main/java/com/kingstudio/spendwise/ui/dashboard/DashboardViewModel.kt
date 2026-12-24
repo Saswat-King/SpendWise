@@ -1,23 +1,34 @@
 package com.kingstudio.spendwise.ui.dashboard
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kingstudio.spendwise.data.local.dao.ExpenseDao
 import com.kingstudio.spendwise.data.local.relation.ExpenseWithCategory
 import com.kingstudio.spendwise.data.model.BudgetOverview
 import com.kingstudio.spendwise.data.model.DateRange
+import com.kingstudio.spendwise.data.model.InsightType
 import com.kingstudio.spendwise.data.model.PeriodComparison
+import com.kingstudio.spendwise.data.repository.AiInsightsRepository
 import com.kingstudio.spendwise.data.repository.BudgetRepository
 import com.kingstudio.spendwise.data.repository.CurrencyRepository
 import com.kingstudio.spendwise.data.repository.ExpenseRepository
 import com.kingstudio.spendwise.data.repository.IncomeRepository
+import com.kingstudio.spendwise.data.repository.InsightsRepository
 import com.kingstudio.spendwise.data.util.DateRangeCalculator
 import com.kingstudio.spendwise.data.util.GreetingProvider
+import com.kingstudio.spendwise.data.util.InsightTemplates
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -26,7 +37,10 @@ class DashboardViewModel @Inject constructor(
     private val expenseRepository: ExpenseRepository,
     private val budgetRepository: BudgetRepository,
     private val incomeRepository: IncomeRepository,
-    private val currencyRepository: CurrencyRepository
+    private val currencyRepository: CurrencyRepository,
+    private val insightsRepository: InsightsRepository,
+    private val aiInsights: AiInsightsRepository,
+    @param:ApplicationContext private val context: Context
 ) : ViewModel() {
 
 
@@ -84,4 +98,45 @@ class DashboardViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = DashboardScreenState.Loading
     )
+
+    private val retries = MutableStateFlow(0)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val aiCard: StateFlow<DashboardAiCardState> = combine(
+        insightsRepository.observeSnapshot(),
+        currencyRepository.selectedCurrencyCode,
+        retries
+    ) { snapshot, code, attempt ->
+       val headline = snapshot.facts.maxByOrNull { it.priority }
+           ?.let { fact -> fact.type to InsightTemplates.text(fact, code, context) }
+       headline to attempt
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { (headline, _) -> withAiWording(headline) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardAiCardState())
+
+
+    private fun withAiWording(headline: Pair<InsightType, String>?): Flow<DashboardAiCardState> = flow {
+        if(headline == null) {
+            emit(DashboardAiCardState(isLoading = false))
+            return@flow
+        }
+
+        val (type, template) = headline
+        val result = aiInsights.polish(listOf(template)) {
+            emit(DashboardAiCardState(isLoading = true, type = type))
+        }
+
+        emit(
+            DashboardAiCardState(
+                isLoading = false, type = type,
+                text = result.texts.first(), canRetry = result.failed
+            )
+        )
+    }
+
+    fun retryAi() {
+        aiInsights.allowRetry()
+        retries.value += 1
+    }
 }

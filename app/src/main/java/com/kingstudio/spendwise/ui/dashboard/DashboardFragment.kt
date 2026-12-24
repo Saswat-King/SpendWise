@@ -6,6 +6,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -95,8 +96,12 @@ class DashboardFragment : Fragment() {
                             is DashboardScreenState.Success -> renderState(state.data, code)
                         }
                     }
+
+                launch { viewModel.aiCard.collect { renderAiCard(it) } }
             }
         }
+
+
     }
 
     private fun renderState(data: DashboardUiState, currencyCode: String) {
@@ -172,6 +177,19 @@ class DashboardFragment : Fragment() {
         }
     }
 
+
+    private fun renderAiCard(state: DashboardAiCardState) {
+        binding.aiCardLoading.isVisible = state.isLoading
+        if(state.isLoading) binding.aiCardLoading.playAnimation()
+        else binding.aiCardLoading.cancelAnimation()
+
+        binding.tvAiInsightMessage.isVisible = !state.isLoading
+        binding.tvAiInsightMessage.text =
+            state.text ?: getString(R.string.dashboard_ai_insight_empty)
+
+        binding.btnRetryAi.isVisible = state.canRetry
+    }
+
     private fun setupClickListeners() {
        binding.tvBudgetViewAll.setOnClickListener {
            findNavController().navigate(
@@ -190,6 +208,8 @@ class DashboardFragment : Fragment() {
                R.id.nav_insights
            )
        }
+
+       binding.btnRetryAi.setOnClickListener { viewModel.retryAi() }
     }
 
     override fun onDestroyView() {
