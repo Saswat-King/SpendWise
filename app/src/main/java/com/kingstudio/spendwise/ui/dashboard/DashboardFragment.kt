@@ -87,6 +87,9 @@ class DashboardFragment : Fragment() {
     private fun observeUiState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+
+                launch { viewModel.aiCard.collect { renderAiCard(it) } }
+
                 combine(viewModel.uiState, viewModel.currencyCode) { state, code -> state to code }
                     .collect { (state, code) ->
                         when (state) {
@@ -97,7 +100,6 @@ class DashboardFragment : Fragment() {
                         }
                     }
 
-                launch { viewModel.aiCard.collect { renderAiCard(it) } }
             }
         }
 
@@ -187,7 +189,7 @@ class DashboardFragment : Fragment() {
         binding.tvAiInsightMessage.text =
             state.text ?: getString(R.string.dashboard_ai_insight_empty)
 
-        binding.btnRetryAi.isVisible = state.canRetry
+        binding.btnRetryDashboardAi.isVisible = state.canRetry
     }
 
     private fun setupClickListeners() {
@@ -209,7 +211,7 @@ class DashboardFragment : Fragment() {
            )
        }
 
-       binding.btnRetryAi.setOnClickListener { viewModel.retryAi() }
+       binding.btnRetryDashboardAi.setOnClickListener { viewModel.retryAi() }
     }
 
     override fun onDestroyView() {

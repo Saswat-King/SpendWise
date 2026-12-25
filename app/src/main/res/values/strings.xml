@@ -144,7 +144,7 @@
 
     <string name="dashboard_ai_insight_title">AI Insight</string>
     <string name="dashboard_ai_insight_subtitle">Smart summary of your spending</string>
-    <string name="dashboard_ai_insight_message">You spent more on shopping this week than usual. Review your recent expenses to stay within your monthly budget.</string>
+    <string name="dashboard_ai_insight_empty">Add a few more expenses and I\'ll start spotting patterns in your spending.</string>
     <string name="action_view_insight">View insight</string>
 
 
