@@ -11,12 +11,16 @@ import com.kingstudio.spendwise.data.util.InsightSelector
 import com.kingstudio.spendwise.data.util.InsightTemplates
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
@@ -32,21 +36,26 @@ class InsightsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private var shownTypesSaved = false
+    private val retries = MutableStateFlow(0)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<InsightsUiState> = flow {
         val recent = cache.recentTypes.first()
         emitAll(
             combine(
                 insightsRepository.observeSnapshot(),
-                currencyRepository.selectedCurrencyCode
-            ) { snapshot, code ->
+                currencyRepository.selectedCurrencyCode,
+                retries
+            ) { snapshot, code, attempt ->
                 InsightsUiState(
                     isLoading = false,
                     score = snapshot.score,
                     items = InsightSelector.select(snapshot.facts, recent)
                         .map { InsightsItem(it.type, InsightTemplates.text(it, code, context)) }
-                )
-            }
+                ) to attempt
+
+            }   .distinctUntilChanged()
+                .flatMapLatest { (state, _) -> withAiWording(state) }
         )
     }
         .onEach { rememberShownTypes(it) }
@@ -61,9 +70,25 @@ class InsightsViewModel @Inject constructor(
 
 
     private fun withAiWording(state: InsightsUiState): Flow<InsightsUiState> = flow {
-        emit(state)
-        if(state.items.isEmpty()) return@flow
-        val texts = aiInsights.polish(state.items.map { it.text })
-        emit(state.copy(items = state.items.zip(texts) { item, text -> item.copy(text = text ) }))
+       if(state.items.isEmpty()) {
+           emit(state)
+           return@flow
+       }
+
+        val result = aiInsights.polish(state.items.map { it.text }) {
+            emit(state.copy(items = emptyList(), isAiLoading = true, loadingRows = state.items.size))
+        }
+
+        emit(
+            state.copy(
+                items = state.items.zip(result.texts) { item, text -> item.copy(text = text) },
+                canRetryAi = result.failed
+            )
+        )
+    }
+
+    fun retryAi() {
+        aiInsights.allowRetry()
+        retries.value +=1
     }
 }

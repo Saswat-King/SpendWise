@@ -13,6 +13,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -68,11 +69,30 @@ class InsightsFragment : Fragment() {
                 viewModel.uiState.collect { render(it) }
             }
         }
+
+        binding.btnRetryInsights.setOnClickListener { viewModel.retryAi() }
     }
 
     private fun render(state: InsightsUiState) {
         insightsAdapter.submitList(state.items)
-        binding.keyInsightsCard.isVisible = state.items.isNotEmpty()
+        binding.keyInsightsCard.isVisible = true
+        binding.rvKeyInsights.isVisible = !state.isAiLoading
+        binding.aiInsightsLoading.isVisible = state.isAiLoading
+        if(state.isAiLoading) {
+            val rows = state.loadingRows.coerceIn(1,4)
+            val files = intArrayOf(R.raw.ai_insights_loading_1, R.raw.ai_insights_loading_2, R.raw.ai_insights_loading_3,
+                R.raw.ai_insights_loading)
+
+            binding.aiInsightsLoading.updateLayoutParams {
+                height = (rows * 104 * resources.displayMetrics.density).toInt()
+            }
+
+            binding.aiInsightsLoading.setAnimation(files[rows - 1])
+            binding.aiInsightsLoading.playAnimation()
+        }
+        else binding.aiInsightsLoading.cancelAnimation()
+        binding.btnRetryInsights.isVisible = state.canRetryAi
+
 
         val score = state.score
         if(score == null) {

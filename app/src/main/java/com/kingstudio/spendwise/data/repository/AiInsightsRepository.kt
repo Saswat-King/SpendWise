@@ -4,10 +4,12 @@ package com.kingstudio.spendwise.data.repository
 import com.kingstudio.spendwise.data.ai.GeminiInsightsClient
 import com.kingstudio.spendwise.data.local.datastore.InsightsCachePreference
 import com.kingstudio.spendwise.data.util.AiTextValidator
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.milliseconds
 
 
 data class AiWording(val texts: List<String>, val failed: Boolean)
@@ -21,13 +23,17 @@ class AiInsightsRepository @Inject constructor(
 
     private val lock = Mutex()
     @Volatile private var retryAfterMs = 0L
+    private val introShown = mutableSetOf<String>()
 
 
     suspend fun polish(texts: List<String>, onLoading: suspend () -> Unit): AiWording {
         if(texts.isEmpty() || !client.isAvailable) return AiWording(texts, failed = false)
 
+        val firstTime = introShown.add(texts.joinToString())
         val cached = cache.aiTexts()
+
         if(texts.all { cache.keyFor(it) in cached }) {
+            if(firstTime) { onLoading(); delay(INTRO_DELAY_MS.milliseconds) }
             return wording(texts, cached, failed = false)
         }
 
@@ -67,6 +73,7 @@ class AiInsightsRepository @Inject constructor(
 
     private companion object {
         const val RETRY_DELAY_MS = 60 * 1000L
+        const val INTRO_DELAY_MS = 2_000L
     }
 
 }

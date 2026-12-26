@@ -213,6 +213,20 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
+                    <com.airbnb.lottie.LottieAnimationView
+                        android:id="@+id/ai_insights_loading"
+                        android:layout_width="0dp"
+                        android:layout_height="416dp"
+                        android:layout_marginTop="@dimen/sw_space_16"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitStart"
+                        android:visibility="gone"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/tv_key_insights_title"
+                        app:lottie_loop="true"
+                        app:lottie_rawRes="@raw/ai_insights_loading" />
+
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rv_key_insights"
                         android:layout_width="0dp"
@@ -223,7 +237,20 @@
                         android:overScrollMode="never"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/tv_key_insights_title" />
+                        app:layout_constraintTop_toBottomOf="@id/tv_key_insights_title"
+                        tools:itemCount="4"
+                        tools:listitem="@layout/item_ai_insight" />
+
+                    <ImageButton
+                        android:id="@+id/btn_retry_insights"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Retry Insights"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:srcCompat="@drawable/ic_refresh"
+                        app:tint="@color/sw_text_secondary" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
